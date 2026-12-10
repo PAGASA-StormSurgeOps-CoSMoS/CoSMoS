@@ -425,17 +425,33 @@ class CoSMoS_SFINCS(Model):
                     fid.close()
             elif platform.system() == "Linux":
                 batch_file = os.path.join(self.job_path, "run_simulation.sh")
-                fid = open(batch_file, "w")
-                fid.write("#!/bin/bash\n")
-                fid.write("unset LD_LIBRARY_PATH\n")
-                fid.write(f"export OMP_NUM_THREADS={omp_num_threads}\n")
-                fid.write(
-                    "export PATH=" + cosmos.config.executables.sfincs_path + ":$PATH\n"
-                )
-                fid.write(
-                    os.path.join(cosmos.config.executables.sfincs_path, "sfincs\n")
-                )
-                fid.close()
+                if cosmos.config.run.sfincs_docker and not bathtub:
+                    # Docker-out-of-Docker: see hurrywave.py. Translate the
+                    # container cwd to the host path for the bind mount.
+                    fid = open(batch_file, "w")
+                    fid.write("#!/bin/bash\n")
+                    fid.write(
+                        'HOST_DIR="$PWD"\n'
+                        'if [ -n "$COSMOS_CONTAINER_ROOT" ] && [ -n "$COSMOS_HOST_ROOT" ]; then\n'
+                        '  HOST_DIR="${PWD/#${COSMOS_CONTAINER_ROOT}/${COSMOS_HOST_ROOT}}"\n'
+                        "fi\n"
+                    )
+                    fid.write(
+                        f'docker run --rm --pull missing --gpus all -e OMP_NUM_THREADS={omp_num_threads} -v "$HOST_DIR":/data {cosmos.config.executables.sfincs_docker_image}\n'
+                    )
+                    fid.close()
+                else:
+                    fid = open(batch_file, "w")
+                    fid.write("#!/bin/bash\n")
+                    fid.write("unset LD_LIBRARY_PATH\n")
+                    fid.write(f"export OMP_NUM_THREADS={omp_num_threads}\n")
+                    fid.write(
+                        "export PATH=" + cosmos.config.executables.sfincs_path + ":$PATH\n"
+                    )
+                    fid.write(
+                        os.path.join(cosmos.config.executables.sfincs_path, "sfincs\n")
+                    )
+                    fid.close()
 
         if cosmos.config.run.run_mode == "cloud":
             # Set workflow names

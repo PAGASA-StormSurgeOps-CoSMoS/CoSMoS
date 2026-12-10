@@ -394,7 +394,9 @@ elif option == "simulate":
         # from the executable search path).
         run_string = r"call .\run_simulation.bat"
     else:
-        run_string = "source ./run_simulation.sh"
+        # bash, not "source": os.system uses /bin/sh, which is dash on
+        # Debian/Ubuntu (e.g. inside Docker) and has no "source" builtin.
+        run_string = "bash ./run_simulation.sh"
     if config["ensemble"]:
         # Read in the list of ensemble members
         ensemble_members = read_ensemble_members()

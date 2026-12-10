@@ -271,19 +271,38 @@ class CoSMoS_HurryWave(Model):
                     fid.close()
             elif platform.system() == "Linux":
                 batch_file = os.path.join(self.job_path, "run_simulation.sh")
-                fid = open(batch_file, "w")
-                fid.write("unset LD_LIBRARY_PATH\n")
-                fid.write(
-                    "export PATH="
-                    + cosmos.config.executables.hurrywave_path
-                    + ":$PATH\n"
-                )
-                fid.write(
-                    os.path.join(
-                        cosmos.config.executables.hurrywave_path, "hurrywave\n"
+                if cosmos.config.run.hurrywave_docker:
+                    # Docker-out-of-Docker: CoSMoS may itself run in a container
+                    # with the host's docker socket mounted. The host daemon
+                    # resolves bind mounts, so translate the container cwd to
+                    # the host path (COSMOS_CONTAINER_ROOT -> COSMOS_HOST_ROOT).
+                    # When these env vars are unset, $PWD is used unchanged.
+                    fid = open(batch_file, "w")
+                    fid.write("#!/bin/bash\n")
+                    fid.write(
+                        'HOST_DIR="$PWD"\n'
+                        'if [ -n "$COSMOS_CONTAINER_ROOT" ] && [ -n "$COSMOS_HOST_ROOT" ]; then\n'
+                        '  HOST_DIR="${PWD/#${COSMOS_CONTAINER_ROOT}/${COSMOS_HOST_ROOT}}"\n'
+                        "fi\n"
                     )
-                )
-                fid.close()
+                    fid.write(
+                        f'docker run --rm --pull missing --gpus all -v "$HOST_DIR":/data {cosmos.config.executables.hurrywave_docker_image}\n'
+                    )
+                    fid.close()
+                else:
+                    fid = open(batch_file, "w")
+                    fid.write("unset LD_LIBRARY_PATH\n")
+                    fid.write(
+                        "export PATH="
+                        + cosmos.config.executables.hurrywave_path
+                        + ":$PATH\n"
+                    )
+                    fid.write(
+                        os.path.join(
+                            cosmos.config.executables.hurrywave_path, "hurrywave\n"
+                        )
+                    )
+                    fid.close()
 
         if cosmos.config.run.run_mode == "cloud":
             # Set workflow names
