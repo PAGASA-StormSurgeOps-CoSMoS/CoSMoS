@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Docker model containers - CoSMoS - PAGASA Operational Notes</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Docker model containers";
+        var mkdocs_page_input_path = "docker-models.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> CoSMoS - PAGASA Operational Notes
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Track-less ensembles</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../trackless-ensemble/">Overview & behaviour</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../change-reference/">Change reference</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../running/">Running & verifying</a>
+                  </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Docker model containers</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#why-this-was-needed-december-2026">Why this was needed (December 2026)</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#how-it-works-now">How it works now</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#change-reference">Change reference</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#cosmossrccosmoshurrywavepy-and-sfincspy">CoSMoS/src/cosmos/hurrywave.py and sfincs.py</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#cosmossrccosmosrun_hurrywavepy-and-run_sfincspy">CoSMoS/src/cosmos/run_hurrywave.py and run_sfincs.py</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#docker_projectsdocker_cosmos_pagasaappservicesmodeldockerfile">docker_projects/docker_cosmos_pagasa/app/services/model/Dockerfile</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#docker_projectsdocker_cosmos_pagasaappservicesapisrclauncherpy">docker_projects/docker_cosmos_pagasa/app/services/api/src/launcher.py</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#docker_projectsdocker_cosmos_pagasaappsharedconfigpy">docker_projects/docker_cosmos_pagasa/app/shared/config.py</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#setup">Setup</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#verifying">Verifying</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#caveats">Caveats</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">CoSMoS - PAGASA Operational Notes</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Docker model containers</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="running-sfincs-hurrywave-containers-from-a-containerised-cosmos">Running SFINCS / HurryWave containers from a containerised CoSMoS<a class="headerlink" href="#running-sfincs-hurrywave-containers-from-a-containerised-cosmos" title="Permanent link">&para;</a></h1>
+<h2 id="why-this-was-needed-december-2026">Why this was needed (December 2026)<a class="headerlink" href="#why-this-was-needed-december-2026" title="Permanent link">&para;</a></h2>
+<p>CoSMoS now runs inside the <code>cosmos-pagasa-model</code> container, which the API
+starts through the Docker socket. With <code>sfincs_docker = true</code> and
+<code>hurrywave_docker = true</code> in <code>config.toml</code>, the model simulations themselves
+must start as <strong>sibling containers</strong> (for example <code>rsderamos/hurrywave-gpu:quadtree</code>).
+This is sometimes called "Docker-out-of-Docker". The old code could not do
+this:</p>
+<ol>
+<li>Inside the container <code>platform.system()</code> returns <code>"Linux"</code>. The Linux
+   branch that writes <code>run_simulation.sh</code> <strong>ignored</strong> <code>*_docker</code> and always
+   called a native binary at <code>executables.*_path</code>, which is a Windows path.</li>
+<li>The Docker branch existed only for Windows (<code>run_simulation.bat</code>). It used
+   <code>%cd%</code> (cmd syntax) and <code>docker run -it</code>, which fails without a TTY.</li>
+<li>With the host's Docker socket mounted, the <strong>host</strong> daemon resolves
+   <code>docker run -v &lt;src&gt;:/data</code>. <code>&lt;src&gt;</code> must therefore be a host path, not a
+   path inside the CoSMoS container.</li>
+<li>Job folders live in the cycle folder under <code>COSMOS_MAIN_PATH</code>. The default
+   is <code>/app/cosmos/run_folder</code>, which is baked into the image and not
+   bind-mounted, so a sibling container can never see the model input.</li>
+<li>The runners started the script with <code>os.system("source ./run_simulation.sh")</code>.
+   <code>os.system</code> uses <code>/bin/sh</code>, which is <code>dash</code> on Debian/Ubuntu images and has
+   no <code>source</code> builtin.</li>
+</ol>
+<h2 id="how-it-works-now">How it works now<a class="headerlink" href="#how-it-works-now" title="Permanent link">&para;</a></h2>
+<pre><code class="language-text">host daemon ──bind──&gt; &lt;data_dir_host&gt;  ==  /data (model container)
+                                             └─ run_folder/scenarios/&lt;s&gt;/&lt;cycle&gt;/models/&lt;m&gt;/  (job dir)
+model container: run_simulation.sh
+   HOST_DIR = $PWD with /data replaced by &lt;data_dir_host&gt;
+   docker run --rm -v &quot;$HOST_DIR&quot;:/data &lt;hurrywave image&gt;   (sibling container)
+</code></pre>
+<p>The API launcher passes two environment variables to the model container:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Value</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>COSMOS_CONTAINER_ROOT</code></td>
+<td><code>/data</code></td>
+<td><code>paths.data_dir</code> in <code>system.json</code></td>
+</tr>
+<tr>
+<td><code>COSMOS_HOST_ROOT</code></td>
+<td>e.g. <code>D:/rsderamos/.../data</code></td>
+<td><code>paths.data_dir_host</code>, backslashes turned into <code>/</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>run_simulation.sh</code> turns the current folder into a host path at <strong>run time</strong>
+(using <code>$PWD</code>), so ensemble members also work: the runner <code>chdir</code>s into each
+member folder before it calls the script.</p>
+<h2 id="change-reference">Change reference<a class="headerlink" href="#change-reference" title="Permanent link">&para;</a></h2>
+<h3 id="cosmossrccosmoshurrywavepy-and-sfincspy"><code>CoSMoS/src/cosmos/hurrywave.py</code> and <code>sfincs.py</code><a class="headerlink" href="#cosmossrccosmoshurrywavepy-and-sfincspy" title="Permanent link">&para;</a></h3>
+<p>In <code>pre_process()</code>, the Linux branch now honours <code>hurrywave_docker</code> /
+<code>sfincs_docker</code>. For SFINCS the existing <code>not bathtub</code> rule also applies:
+bathtub models still run the native binary. The generated script is:</p>
+<pre><code class="language-bash">#!/bin/bash
+HOST_DIR=&quot;$PWD&quot;
+if [ -n &quot;$COSMOS_CONTAINER_ROOT&quot; ] &amp;&amp; [ -n &quot;$COSMOS_HOST_ROOT&quot; ]; then
+  HOST_DIR=&quot;${PWD/#${COSMOS_CONTAINER_ROOT}/${COSMOS_HOST_ROOT}}&quot;
+fi
+docker run --rm --pull missing --gpus all -v &quot;$HOST_DIR&quot;:/data &lt;image&gt;
+</code></pre>
+<ul>
+<li>SFINCS also passes <code>-e OMP_NUM_THREADS=&lt;n&gt;</code>.</li>
+<li>If the two variables are unset, <code>$PWD</code> is used unchanged. That is correct
+  when CoSMoS runs directly on a Linux host.</li>
+<li><code>--pull missing</code> replaces the old separate <code>docker pull</code> on every run.
+  The image is pulled only if it is not present locally.</li>
+<li>With <code>*_docker = false</code> the old native-binary script is written, unchanged.</li>
+<li>The Windows <code>.bat</code> branch is unchanged.</li>
+</ul>
+<h3 id="cosmossrccosmosrun_hurrywavepy-and-run_sfincspy"><code>CoSMoS/src/cosmos/run_hurrywave.py</code> and <code>run_sfincs.py</code><a class="headerlink" href="#cosmossrccosmosrun_hurrywavepy-and-run_sfincspy" title="Permanent link">&para;</a></h3>
+<p>The non-Windows run string changed from <code>source ./run_simulation.sh</code> to
+<code>bash ./run_simulation.sh</code>.</p>
+<h3 id="docker_projectsdocker_cosmos_pagasaappservicesmodeldockerfile"><code>docker_projects/docker_cosmos_pagasa/app/services/model/Dockerfile</code><a class="headerlink" href="#docker_projectsdocker_cosmos_pagasaappservicesmodeldockerfile" title="Permanent link">&para;</a></h3>
+<p>Added the Docker CLI. Before, only the Python <code>docker</code> SDK was installed:</p>
+<pre><code class="language-dockerfile">COPY --from=docker:cli /usr/local/bin/docker /usr/local/bin/docker
+</code></pre>
+<h3 id="docker_projectsdocker_cosmos_pagasaappservicesapisrclauncherpy"><code>docker_projects/docker_cosmos_pagasa/app/services/api/src/launcher.py</code><a class="headerlink" href="#docker_projectsdocker_cosmos_pagasaappservicesapisrclauncherpy" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Adds <code>COSMOS_CONTAINER_ROOT</code> and <code>COSMOS_HOST_ROOT</code> to the model container's
+  environment.</li>
+<li>Sets <code>COSMOS_MAIN_PATH</code> when <code>model_container.cosmos_main_path</code> is
+  configured.</li>
+</ul>
+<h3 id="docker_projectsdocker_cosmos_pagasaappsharedconfigpy"><code>docker_projects/docker_cosmos_pagasa/app/shared/config.py</code><a class="headerlink" href="#docker_projectsdocker_cosmos_pagasaappsharedconfigpy" title="Permanent link">&para;</a></h3>
+<p>New optional <code>ModelContainerConfig.cosmos_main_path</code> setting. It must lie
+under <code>paths.data_dir</code>, e.g. <code>/data/run_folder</code>.</p>
+<h2 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Move the run folder onto the data bind mount.</strong> Copy
+   <code>configuration/</code> and <code>scenarios/</code> to <code>&lt;data_dir_host&gt;/run_folder</code>.</li>
+<li>
+<p><strong>Point the job container at it</strong> in <code>config/system.json</code>:</p>
+<p><code>json
+"model_container": {
+  "image": "cosmos-pagasa-model:latest",
+  "mount_docker_socket": true,
+  "cosmos_main_path": "/data/run_folder"
+}</code></p>
+</li>
+<li>
+<p><strong>Use container paths in <code>config.toml</code>.</strong> <code>model_database.path</code>,
+   <code>meteo_database.path</code>, etc. must be paths under <code>/data</code> as seen <em>inside</em>
+   the model container, not <code>D:\...</code> paths.</p>
+</li>
+<li>
+<p><strong>Enable Docker for the models</strong> in <code>config.toml</code>:</p>
+<p>```toml
+[executables]
+sfincs_docker_image    = "rsderamos/sfincs-gpu"
+hurrywave_docker_image = "rsderamos/hurrywave-gpu:quadtree"</p>
+<p>[run]
+sfincs_docker    = true
+hurrywave_docker = true
+```</p>
+</li>
+<li>
+<p><strong>Rebuild</strong> with <code>docker compose build</code>. CoSMoS is copied into the image
+   with <code>pip install</code> (not editable), so every source change needs a rebuild.</p>
+</li>
+</ol>
+<h2 id="verifying">Verifying<a class="headerlink" href="#verifying" title="Permanent link">&para;</a></h2>
+<ol>
+<li>In a running model container, <code>docker run --rm hello-world</code> should
+   succeed. This confirms that the socket and the CLI work.</li>
+<li>After pre-processing, a HurryWave job folder's <code>run_simulation.sh</code> should
+   contain the <code>docker run ... -v "$HOST_DIR":/data</code> line.</li>
+<li>While the model runs, <code>docker ps</code> on the host should show the
+   HurryWave/SFINCS container next to <code>cosmos-run-&lt;run_id&gt;</code>.</li>
+<li><code>hurrywave_his.nc</code> / <code>hurrywave_map.nc</code> (or <code>sfincs_*.nc</code>) should appear
+   in the job folder on the host, and <code>move()</code> should move them into the
+   model's <code>output/</code> folder.</li>
+</ol>
+<h2 id="caveats">Caveats<a class="headerlink" href="#caveats" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Host paths on Docker Desktop (Windows)</p>
+<p><code>paths.data_dir_host</code> must be a path the Docker Desktop daemon accepts,
+e.g. <code>D:/rsderamos/Operational_06_18_2026/docker_projects/docker_cosmos_pagasa/data</code>.
+The launcher already converts backslashes to <code>/</code> for <code>COSMOS_HOST_ROOT</code>.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">GPU</p>
+<p><code>--gpus all</code> is always passed. On Docker Desktop this needs the WSL2
+backend and the NVIDIA driver. On a machine without a GPU, <code>docker run</code>
+fails. Remove the flag in <code>hurrywave.py</code> / <code>sfincs.py</code> if a CPU-only
+image is used.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Job folder must stay under <code>/data</code></p>
+<p>The path translation only replaces the <code>/data</code> prefix. Any job folder
+outside <code>paths.data_dir</code> keeps its container path, and the sibling
+container gets an empty or wrong mount.</p>
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../running/" class="btn btn-neutral float-left" title="Running & verifying"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../running/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

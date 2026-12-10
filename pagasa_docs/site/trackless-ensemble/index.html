@@ -55,12 +55,18 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#mixed-case-only-some-members-have-a-usable-track">Mixed case: only some members have a usable track</a>
     </li>
+    <li class="toctree-l2"><a class="reference internal" href="#caveats">Caveats</a>
+    </li>
     </ul>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../change-reference/">Change reference</a>
                   </li>
                   <li class="toctree-l1"><a class="reference internal" href="../running/">Running & verifying</a>
                   </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../docker-models/">Docker model containers</a>
+                </li>
               </ul>
       </div>
     </div>
@@ -93,7 +99,7 @@ folder contains one subfolder per ensemble member:</p>
 <pre><code class="language-text">&lt;meteo_db&gt;/&lt;dataset&gt;/&lt;YYYYMMDD_HHz&gt;/
     &lt;member_A&gt;/
         &lt;member_A&gt;.cyc                   # member's cyclone track (now OPTIONAL)
-        &lt;member_A&gt;.YYYYMMDD_HHMM.nc ...  # member's gridded forcing
+        ***.nc ...  # member's gridded forcing
     &lt;member_B&gt;/
         ...
 </code></pre>
@@ -170,7 +176,7 @@ mode of the whole run.</p>
 </table>
 <p>In <strong>track-less mode</strong>:</p>
 <ol>
-<li>Member folders are recognised by their gridded <code>&lt;member&gt;*.nc</code> files alone —
+<li>Member folders are recognised by their gridded <code>*.nc</code> files alone —
    no <code>.cyc</code> needed.</li>
 <li>A new scenario flag <code>meteo_ensemble_has_track</code> is set to <code>False</code>.</li>
 <li><code>collect_meteo()</code> still collects the deterministic member's gridded data
@@ -203,6 +209,48 @@ warning:</p>
 one will fail at the model binary. Watch for the warning above and either
 fix that member's <code>.cyc</code> or delete it from the cycle folder. Making this
 fall back gracefully per member is a possible follow-up.</p>
+</div>
+<h2 id="caveats">Caveats<a class="headerlink" href="#caveats" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Mixed tracks</p>
+<p>As described above: keep tracks <strong>all-or-nothing per cycle</strong>. If the
+deterministic member has a usable track but other members do not, those
+members get no spiderweb yet their model input still declares <code>spwfile</code>,
+so their simulations will fail at the model binary.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Cloud run mode is not supported for track-less runs</p>
+<p><code>run_sfincs.py</code> / <code>run_hurrywave.py</code> unconditionally download the member
+spiderweb from S3 when <code>run_mode = "cloud"</code> and the model is an ensemble
+member. Track-less ensembles have no spiderwebs on S3, so that download
+fails. Use local <code>serial</code> / <code>parallel</code> run modes; guarding the cloud
+download is a small follow-up if ever needed.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">The deterministic member decides for the whole run</p>
+<p>Only the <strong>last sorted</strong> member's <code>.cyc</code> is inspected to choose the mode.
+A run is either fully track-driven or fully track-less — there is no
+per-member mixing (see "Mixed tracks" above).</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Deterministic models lose the spiderweb layer</p>
+<p>Deterministic (non-ensemble) models still run, forced by the
+deterministic member's gridded data. Previously they also received
+<code>storm.spw</code> on top of the gridded forcing; in track-less runs that extra
+spiderweb layer simply does not exist, so near-storm winds are only as
+good as the gridded product's resolution.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">No cone means no spatial filtering</p>
+<p>Without a track cone, <strong>every</strong> non-tide-only model whose type is in
+<code>ensemble_models</code> gets an <code>_ensemble</code> copy — including models far from
+the event. Trim the scenario's model list (or <code>ensemble_models</code>) if that
+creates unnecessary ensemble runs.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Web viewer overlays</p>
+<p>The track and cone overlays are simply omitted from the web viewer;
+everything else (maps, timeseries) is unaffected.</p>
 </div>
               
             </div>

@@ -68,6 +68,10 @@
                   <li class="toctree-l1"><a class="reference internal" href="../running/">Running & verifying</a>
                   </li>
               </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../docker-models/">Docker model containers</a>
+                </li>
+              </ul>
       </div>
     </div>
     </nav>
@@ -105,7 +109,7 @@ file. When <code>False</code>, the per-member ensemble runs on gridded forcing o
 <ol>
 <li>
 <p>A subfolder now qualifies as an ensemble member when it contains
-   <code>&lt;member&gt;.cyc</code> <strong>or</strong> gridded <code>&lt;member&gt;*.nc</code> files (previously <code>.cyc</code> was
+   <code>&lt;member&gt;.cyc</code> <strong>or</strong> gridded <code>*.nc</code> files (previously <code>.cyc</code> was
    mandatory, so track-less datasets were never detected):</p>
 <p><code>python
 if os.path.exists(os.path.join(sub, entry + ".cyc")):

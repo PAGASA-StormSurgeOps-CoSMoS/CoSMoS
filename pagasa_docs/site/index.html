@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="Documentation of PAGASA-specific changes to CoSMoS, starting with track-less per-member meteo ensembles (running without a .cyc file)." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="Documentation of PAGASA-specific changes to CoSMoS, starting with track-less per-member meteo ensembles (running without a .cyc file) and running SFINCS/HurryWave as sibling Docker containers." />
       <link rel="shortcut icon" href="img/favicon.ico" />
     <title>CoSMoS - PAGASA Operational Notes</title>
     <link rel="stylesheet" href="css/theme.css" />
@@ -58,6 +58,10 @@
                   <li class="toctree-l1"><a class="reference internal" href="running/">Running & verifying</a>
                   </li>
               </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="docker-models/">Docker model containers</a>
+                </li>
+              </ul>
       </div>
     </div>
     </nav>
@@ -106,6 +110,10 @@ documentation in <code>docs/source/</code>.</p>
 <td><a href="running/">Running &amp; verifying</a></td>
 <td>Required data layout, how to run, what to look for in <code>cosmos.log</code>, and known caveats</td>
 </tr>
+<tr>
+<td><a href="docker-models/">Docker model containers</a></td>
+<td>Running SFINCS / HurryWave as sibling containers when CoSMoS itself runs in Docker (December 2026)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="summary-of-the-change-july-2026">Summary of the change (July 2026)<a class="headerlink" href="#summary-of-the-change-july-2026" title="Permanent link">&para;</a></h2>
@@ -123,8 +131,7 @@ tropical-cyclone track file:</p>
 or unparseable, CoSMoS runs the ensemble in a <em>track-less</em> mode: no spiderweb
 (<code>.spw</code>) files, no track cone, and every ensemble member is forced purely with
 its <strong>own gridded wind / pressure / precipitation data</strong> (<code>amu</code>/<code>amv</code>/<code>amp</code>).
-This is what you want for non-cyclone events (e.g. monsoon surges) or when the
-meteo provider does not ship track files.</p>
+This is what you want for cyclone events that the meteo provider does not provide intuitive track files.</p>
 <p>Nothing changes for runs that <em>do</em> have a usable track — the existing
 spiderweb + cone flow is untouched.</p>
               
@@ -175,5 +182,5 @@ spiderweb + cone flow is untouched.</p>
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-07-06 03:39:20.923751+00:00
+Build Date UTC : 2026-12-10 01:42:26.428535+00:00
 -->

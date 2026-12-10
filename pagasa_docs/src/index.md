@@ -11,6 +11,7 @@ documentation in `docs/source/`.
 | [Overview & behaviour](trackless-ensemble.md) | What "track-less per-member ensembles" are, why the change was needed, and exactly how CoSMoS behaves with a missing or empty `.cyc` file |
 | [Change reference](change-reference.md) | File-by-file description of every code change |
 | [Running & verifying](running.md) | Required data layout, how to run, what to look for in `cosmos.log`, and known caveats |
+| [Docker model containers](docker-models.md) | Running SFINCS / HurryWave as sibling containers when CoSMoS itself runs in Docker (December 2026) |
 
 ## Summary of the change (July 2026)
 
