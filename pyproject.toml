@@ -2,17 +2,14 @@
 requires = ["setuptools>=42"]
 build-backend = "setuptools.build_meta"
 
+[project]
+name = "cosmos"
+version = "0.1.0"
+requires-python = ">=3.10"
 dependencies = [
-    "geopandas",
-    "numpy",
-    "pandas",
-    "pyproj",
-    "shapely",
-    "scipy",
-    "xarray",
-    "matplotlib",
-    "pyyaml",
-    "xugrid",
-    "toml",
-    "boto3"
+    "geopandas", "numpy", "pandas", "pyproj", "shapely", "scipy",
+    "xarray", "matplotlib", "pyyaml", "xugrid", "toml", "boto3",
 ]
+
+[tool.setuptools.packages.find]
+where = ["src"]
