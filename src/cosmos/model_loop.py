@@ -273,6 +273,7 @@ def is_parallel_bathtub(model) -> bool:
         cosmos.config.run.bathtub
         and model.type == "sfincs"
         and model.role == "floodmap"
+        and not model.always_hydrodynamic
     )
 
 

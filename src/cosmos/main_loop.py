@@ -284,6 +284,21 @@ class MainLoop:
                     )
                 else:
                     rststr = " (no restart file)"
+                # SFINCS models run either in bathtub or in hydrodynamic mode (same check as in sfincs.py)
+                modestr = ""
+                if model.type == "sfincs":
+                    makes_flood_map = model.role == "floodmap" or (
+                        model.role not in ("large_scale", "tide_only")
+                        and model.make_flood_map
+                    )
+                    if (
+                        cosmos.config.run.bathtub
+                        and makes_flood_map
+                        and not model.always_hydrodynamic
+                    ):
+                        modestr = " [bathtub]"
+                    else:
+                        modestr = " [hydrodynamic]"
                 cosmos.log(
                     model.long_name
                     + " : "
@@ -291,6 +306,7 @@ class MainLoop:
                     + " - "
                     + model.flow_stop_time.strftime("%Y%m%d %H%M%S")
                     + rststr
+                    + modestr
                 )
             else:
                 if model.wave_restart_file:

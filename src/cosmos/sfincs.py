@@ -146,8 +146,13 @@ class CoSMoS_SFINCS(Model):
             self.domain.config.set("storevelmax", 1)
 
         # Turn on bathtub mode when this is a flood map simulation
+        # (unless the model is set to always run hydrodynamically in model.toml)
         bathtub = False
-        if cosmos.config.run.bathtub and self.make_flood_map:
+        if (
+            cosmos.config.run.bathtub
+            and self.make_flood_map
+            and not self.always_hydrodynamic
+        ):
             bathtub = True
             self.domain.config.set("bathtub", 1, skip_validation=True)
             self.domain.config.set("bathtub_dt", 600.0, skip_validation=True)
@@ -398,6 +403,7 @@ class CoSMoS_SFINCS(Model):
             if platform.system() == "Windows":
                 batch_file = os.path.join(self.job_path, "run_simulation.bat")
                 # Docker or exe? We do not run docker in bathtub mode, as it is slower.
+                # Models with always_hydrodynamic are never in bathtub mode, so they do use docker.
                 if cosmos.config.run.sfincs_docker and not bathtub:
                     fid = open(batch_file, "w")
                     fid.write("@ echo off\n")

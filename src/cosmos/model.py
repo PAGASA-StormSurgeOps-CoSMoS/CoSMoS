@@ -79,6 +79,7 @@ class Model:
         self.zb_deshoal = None
         self.ensemble = False
         self.include_tide_only = False
+        self.always_hydrodynamic = False  # If True, never run this model in bathtub mode
         self.tide_only_model = None
         self.zs_ini_max = -9999.9
         self.exterior = None
@@ -115,7 +116,12 @@ class Model:
         self.bw_nested_name = self.bw_nested
 
         # If running in bathtub mode and make_flood_map, set spin-up time to zero
-        if cosmos.config.run.bathtub and self.role == "floodmap":
+        # (not for models that always run hydrodynamically)
+        if (
+            cosmos.config.run.bathtub
+            and self.role == "floodmap"
+            and not self.always_hydrodynamic
+        ):
             self.flow_spinup_time = 0.0
             self.wave_spinup_time = 0.0
 
