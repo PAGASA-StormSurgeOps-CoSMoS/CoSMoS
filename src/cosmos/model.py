@@ -624,7 +624,10 @@ class Model:
                 fid = open(os.path.join(self.job_path, "run_job.sh"), "w")
                 fid.write("#!/bin/bash\n")
                 fid.write("date > running.txt\n")
-                fid.write("conda init\n")
+                # `conda init` + `conda activate` does not work in a
+                # non-interactive shell; load conda's shell functions directly.
+                conda_sh = cosmos.config.conda.path.rstrip("/") + "/etc/profile.d/conda.sh"
+                fid.write(f'source "{conda_sh}"\n')
                 fid.write(f"conda activate {cosmos.config.conda.env}\n")
                 if self.ensemble:
                     fid.write("python run_job_2.py prepare_ensemble\n")
@@ -665,14 +668,22 @@ class Model:
                 )
             else:
                 # Run on HPC node
+                # os.system() uses /bin/sh, which is dash in Debian/Ubuntu
+                # (and Docker) images and has no `source` builtin. Run the job
+                # with bash directly, detached, so the model loop keeps polling
+                # for finished.txt (same as Windows serial and Linux parallel).
                 cosmos.log("Running on HPC node ...")
-                fid = open("tmp.sh", "w")
-                fid.write("#!/bin/bash\n")
-                fid.write("cd " + self.job_path + "\n")
-                fid.write("source ./run_job.sh\n")
-                fid.write("exit\n")
-                fid.close()
-                os.system("source ./tmp.sh")
+                log_path = os.path.join(self.job_path, "stdout.log")
+                with open(log_path, "w") as log_fh:
+                    subprocess.Popen(
+                        ["bash", "run_job.sh"],
+                        cwd=self.job_path,
+                        stdout=log_fh,
+                        stderr=subprocess.STDOUT,
+                        stdin=subprocess.DEVNULL,
+                        start_new_session=True,
+                        close_fds=True,
+                    )
 
         elif cosmos.config.run.run_mode == "cloud":
             cosmos.log("Ready to submit to Argo - " + self.long_name + " ...")
