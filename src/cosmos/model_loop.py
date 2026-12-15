@@ -306,8 +306,11 @@ def update_waiting_list() -> list:
                 # There are model(s) running
                 running_list.append(model)
 
-        # Sort this group's ready models by priority before moving to the next group
-        ready.sort(key=lambda x: x.priority, reverse=True)
+        # Sort this group's ready models before moving to the next group:
+        # bathtub flood map models first (so they all run together at the front
+        # of the queue, before hydrodynamic flood models), then by priority.
+        # Sorting is stable, so the scenario order is kept among ties.
+        ready.sort(key=lambda x: (is_parallel_bathtub(x), x.priority), reverse=True)
         waiting_list.extend(ready)
 
     if waiting_list:
