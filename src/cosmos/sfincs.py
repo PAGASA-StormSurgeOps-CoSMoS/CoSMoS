@@ -425,7 +425,7 @@ class CoSMoS_SFINCS(Model):
                     fid.close()
             elif platform.system() == "Linux":
                 batch_file = os.path.join(self.job_path, "run_simulation.sh")
-                if cosmos.config.run.sfincs_docker:
+                if cosmos.config.run.sfincs_docker and not bathtub:
                     # Docker-out-of-Docker: see hurrywave.py. Translate the
                     # container cwd to the host path for the bind mount.
                     fid = open(batch_file, "w")
