@@ -12,6 +12,7 @@ documentation in `docs/source/`.
 | [Change reference](change-reference.md) | File-by-file description of every code change |
 | [Running & verifying](running.md) | Required data layout, how to run, what to look for in `cosmos.log`, and known caveats |
 | [Docker model containers](docker-models.md) | Running SFINCS / HurryWave as sibling containers when CoSMoS itself runs in Docker (December 2026) |
+| [Ensemble spiderweb fix](ensemble-spiderweb-fix.md) | Why every ensemble member ran with the deterministic `storm.spw`, and the runner fix (December 2026) |
 
 ## Summary of the change (July 2026)
 

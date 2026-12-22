@@ -68,6 +68,10 @@
                 <li class="toctree-l1"><a class="reference internal" href="../docker-models/">Docker model containers</a>
                 </li>
               </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../ensemble-spiderweb-fix/">Ensemble spiderweb fix</a>
+                </li>
+              </ul>
       </div>
     </div>
     </nav>
@@ -205,25 +209,30 @@ warning:</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>In this mixed case the ensemble model's input file still declares
-<code>spwfile</code> (because the run as a whole has spiderwebs), so a member without
-one will fail at the model binary. Watch for the warning above and either
-fix that member's <code>.cyc</code> or delete it from the cycle folder. Making this
-fall back gracefully per member is a possible follow-up.</p>
+<code>spwfile</code> (because the run as a whole has spiderwebs). A member without
+its own spiderweb does not fail. It keeps the deterministic <code>storm.spw</code>
+copied from <code>base_input</code>, so it runs with the <strong>deterministic</strong> spiderweb
+on top of its own gridded data (the member log shows <code>... does not
+exist</code>). See the <a href="../ensemble-spiderweb-fix/">Ensemble spiderweb fix</a>
+page. Watch for the warning above and either fix that member's <code>.cyc</code> or
+delete it from the cycle folder. Making this fall back gracefully per
+member is a possible follow-up.</p>
 </div>
 <h2 id="caveats">Caveats<a class="headerlink" href="#caveats" title="Permanent link">&para;</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">Mixed tracks</p>
 <p>As described above: keep tracks <strong>all-or-nothing per cycle</strong>. If the
 deterministic member has a usable track but other members do not, those
-members get no spiderweb yet their model input still declares <code>spwfile</code>,
-so their simulations will fail at the model binary.</p>
+members get no spiderweb of their own and silently run with the
+deterministic <code>storm.spw</code>.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Cloud run mode is not supported for track-less runs</p>
 <p><code>run_sfincs.py</code> / <code>run_hurrywave.py</code> unconditionally download the member
 spiderweb from S3 when <code>run_mode = "cloud"</code> and the model is an ensemble
 member. Track-less ensembles have no spiderwebs on S3, so that download
-fails. Use local <code>serial</code> / <code>parallel</code> run modes; guarding the cloud
+fails. It also only tries <code>ensemble&lt;member&gt;.spw</code>, so per-member runs
+with a track (<code>ensemble_&lt;member&gt;.spw</code>) do not find their file either. Use local <code>serial</code> / <code>parallel</code> run modes; guarding the cloud
 download is a small follow-up if ever needed.</p>
 </div>
 <div class="admonition warning">

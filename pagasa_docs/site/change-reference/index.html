@@ -72,6 +72,10 @@
                 <li class="toctree-l1"><a class="reference internal" href="../docker-models/">Docker model containers</a>
                 </li>
               </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../ensemble-spiderweb-fix/">Ensemble spiderweb fix</a>
+                </li>
+              </ul>
       </div>
     </div>
     </nav>
@@ -204,9 +208,14 @@ entirely when <code>meteo_ensemble_has_track</code> is <code>False</code>, inste
 <li>The S3 spiderweb upload in <code>main_loop.py</code> — already gated on
   <code>cosmos.tropical_cyclone</code>.</li>
 <li><code>run_sfincs.py</code> / <code>run_hurrywave.py</code> <strong>cloud-mode</strong> spiderweb download — see
-  the caveat on the <a href="../running/">Running &amp; verifying</a> page.</li>
+  the caveat on the <a href="../running/">Running &amp; verifying</a> page and on the
+  <a href="../ensemble-spiderweb-fix/">Ensemble spiderweb fix</a> page.</li>
 <li><code>config["spw_path"]</code> in <code>Model.write_config_yml()</code> — still written for
-  ensemble models; harmless (local runners do not read it).</li>
+  ensemble models. Since the December 2026
+  <a href="../ensemble-spiderweb-fix/">ensemble spiderweb fix</a>, the local runners use
+  it to copy each member's own spiderweb (<code>ensemble&lt;member&gt;.spw</code>, or
+  <code>ensemble_&lt;member&gt;.spw</code> as a fallback). In track-less runs there are no
+  files there, so nothing is copied.</li>
 </ul>
               
             </div>

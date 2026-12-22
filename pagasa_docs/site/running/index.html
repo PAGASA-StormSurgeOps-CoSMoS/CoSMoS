@@ -66,6 +66,10 @@
                 <li class="toctree-l1"><a class="reference internal" href="../docker-models/">Docker model containers</a>
                 </li>
               </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../ensemble-spiderweb-fix/">Ensemble spiderweb fix</a>
+                </li>
+              </ul>
       </div>
     </div>
     </nav>
@@ -150,17 +154,24 @@ forcing cut-out is written:</p>
 <p>If the <strong>deterministic</strong> (last-sorted) member has a usable track but other
 members do not, the run uses the normal spiderweb flow and the track-less
 members are skipped during spiderweb generation with a warning. Those
-member simulations will then fail, because the shared model input declares
-a <code>spwfile</code> the member folder does not have. Keep tracks all-or-nothing
-per cycle, or ask for the per-member fallback to be implemented.</p>
+members do <strong>not</strong> fail: the shared model input declares <code>spwfile</code>, and
+the member folder still holds the deterministic <code>storm.spw</code> copied from
+<code>base_input</code>. The runner finds no <code>ensemble&lt;member&gt;.spw</code> /
+<code>ensemble_&lt;member&gt;.spw</code> for them (the member log shows <code>... does not
+exist</code>), so they run with the <strong>deterministic</strong> spiderweb on top of their
+own gridded data. See the <a href="../ensemble-spiderweb-fix/">Ensemble spiderweb fix</a>
+page. Keep tracks all-or-nothing per cycle, or ask for a per-member
+fallback to be implemented.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Cloud run mode</p>
 <p><code>run_sfincs.py</code> / <code>run_hurrywave.py</code> unconditionally download the member
 spiderweb from S3 when <code>run_mode = "cloud"</code> and the model is an ensemble
 member. Track-less ensembles have no spiderwebs on S3, so <strong>cloud mode is
-not yet supported for track-less runs</strong>. Local <code>serial</code> / <code>parallel</code>
-modes are fine.</p>
+not yet supported for track-less runs</strong>. The cloud download also only
+tries <code>ensemble&lt;member&gt;.spw</code>, so per-member meteo runs <em>with</em> a track
+(<code>ensemble_&lt;member&gt;.spw</code>) do not find their spiderweb either. Local
+<code>serial</code> / <code>parallel</code> modes are fine.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">Deterministic models</p>

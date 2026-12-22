@@ -1,8 +1,9 @@
 site_name: CoSMoS - PAGASA Operational Notes
 site_description: >-
   Documentation of PAGASA-specific changes to CoSMoS, starting with
-  track-less per-member meteo ensembles (running without a .cyc file) and
-  running SFINCS/HurryWave as sibling Docker containers.
+  track-less per-member meteo ensembles (running without a .cyc file),
+  running SFINCS/HurryWave as sibling Docker containers, and the fix that
+  gives each ensemble member its own spiderweb.
 docs_dir: src
 theme:
   name: readthedocs
@@ -13,6 +14,7 @@ nav:
       - Change reference: change-reference.md
       - Running & verifying: running.md
   - Docker model containers: docker-models.md
+  - Ensemble spiderweb fix: ensemble-spiderweb-fix.md
 markdown_extensions:
   - admonition
   - toc:

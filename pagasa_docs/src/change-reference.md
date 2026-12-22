@@ -126,6 +126,11 @@ entirely when `meteo_ensemble_has_track` is `False`, instead of emitting a
 - The S3 spiderweb upload in `main_loop.py` — already gated on
   `cosmos.tropical_cyclone`.
 - `run_sfincs.py` / `run_hurrywave.py` **cloud-mode** spiderweb download — see
-  the caveat on the [Running & verifying](running.md) page.
+  the caveat on the [Running & verifying](running.md) page and on the
+  [Ensemble spiderweb fix](ensemble-spiderweb-fix.md) page.
 - `config["spw_path"]` in `Model.write_config_yml()` — still written for
-  ensemble models; harmless (local runners do not read it).
+  ensemble models. Since the December 2026
+  [ensemble spiderweb fix](ensemble-spiderweb-fix.md), the local runners use
+  it to copy each member's own spiderweb (`ensemble<member>.spw`, or
+  `ensemble_<member>.spw` as a fallback). In track-less runs there are no
+  files there, so nothing is copied.

@@ -82,24 +82,29 @@ warning: no usable track for ensemble member <name> — skipping its spiderweb (
 
 !!! warning
     In this mixed case the ensemble model's input file still declares
-    `spwfile` (because the run as a whole has spiderwebs), so a member without
-    one will fail at the model binary. Watch for the warning above and either
-    fix that member's `.cyc` or delete it from the cycle folder. Making this
-    fall back gracefully per member is a possible follow-up.
+    `spwfile` (because the run as a whole has spiderwebs). A member without
+    its own spiderweb does not fail. It keeps the deterministic `storm.spw`
+    copied from `base_input`, so it runs with the **deterministic** spiderweb
+    on top of its own gridded data (the member log shows `... does not
+    exist`). See the [Ensemble spiderweb fix](ensemble-spiderweb-fix.md)
+    page. Watch for the warning above and either fix that member's `.cyc` or
+    delete it from the cycle folder. Making this fall back gracefully per
+    member is a possible follow-up.
 
 ## Caveats
 
 !!! warning "Mixed tracks"
     As described above: keep tracks **all-or-nothing per cycle**. If the
     deterministic member has a usable track but other members do not, those
-    members get no spiderweb yet their model input still declares `spwfile`,
-    so their simulations will fail at the model binary.
+    members get no spiderweb of their own and silently run with the
+    deterministic `storm.spw`.
 
 !!! warning "Cloud run mode is not supported for track-less runs"
     `run_sfincs.py` / `run_hurrywave.py` unconditionally download the member
     spiderweb from S3 when `run_mode = "cloud"` and the model is an ensemble
     member. Track-less ensembles have no spiderwebs on S3, so that download
-    fails. Use local `serial` / `parallel` run modes; guarding the cloud
+    fails. It also only tries `ensemble<member>.spw`, so per-member runs
+    with a track (`ensemble_<member>.spw`) do not find their file either. Use local `serial` / `parallel` run modes; guarding the cloud
     download is a small follow-up if ever needed.
 
 !!! warning "The deterministic member decides for the whole run"

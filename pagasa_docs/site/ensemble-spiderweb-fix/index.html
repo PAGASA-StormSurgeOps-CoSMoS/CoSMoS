@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Ensemble spiderweb fix - CoSMoS - PAGASA Operational Notes</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Ensemble spiderweb fix";
+        var mkdocs_page_input_path = "ensemble-spiderweb-fix.md";
+        var mkdocs_page_url = null;
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> CoSMoS - PAGASA Operational Notes
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Track-less ensembles</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../trackless-ensemble/">Overview & behaviour</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../change-reference/">Change reference</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../running/">Running & verifying</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../docker-models/">Docker model containers</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Ensemble spiderweb fix</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#why-this-was-needed-december-2026">Why this was needed (December 2026)</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#cause">Cause</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#how-it-works-now">How it works now</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#what-each-ensemble-mode-gets">What each ensemble mode gets</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#why-the-fix-is-in-the-runner-and-not-in-write_meteo_input_files">Why the fix is in the runner and not in write_meteo_input_files</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#verify">Verify</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#deploy">Deploy</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#caveats">Caveats</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">CoSMoS - PAGASA Operational Notes</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Ensemble spiderweb fix</li>
+    <li class="wy-breadcrumbs-aside">
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="ensemble-members-ran-with-the-deterministic-spiderweb">Ensemble members ran with the deterministic spiderweb<a class="headerlink" href="#ensemble-members-ran-with-the-deterministic-spiderweb" title="Permanent link">&para;</a></h1>
+<h2 id="why-this-was-needed-december-2026">Why this was needed (December 2026)<a class="headerlink" href="#why-this-was-needed-december-2026" title="Permanent link">&para;</a></h2>
+<p>In cycle <code>probabilistic/20131103_12z</code> (Haiyan, synthetic DeMaria track
+ensemble), every ensemble member was forced with the <strong>deterministic</strong> storm
+and not with its own perturbed track. The MD5 hashes show it:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>MD5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>track/storm.spw</code> (deterministic)</td>
+<td><code>d5f89c60…</code></td>
+</tr>
+<tr>
+<td><code>models/sfincs_leyte_01_ensemble/base_input/sfincs.spw</code></td>
+<td><code>d5f89c60…</code></td>
+</tr>
+<tr>
+<td><code>models/sfincs_leyte_01_ensemble/00000 … 00009/sfincs.spw</code></td>
+<td><strong>all</strong> <code>d5f89c60…</code></td>
+</tr>
+<tr>
+<td><code>models/hurrywave_philippines_qtr_ensemble/&lt;member&gt;/hurrywave.spw</code></td>
+<td><code>d5f89c60…</code></td>
+</tr>
+<tr>
+<td><code>track_ensemble/spw/ensemble00003.spw</code> (perturbed)</td>
+<td><code>ee71419f…</code>, <strong>never used</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The track ensemble itself was generated correctly, but no member received its
+own spiderweb. So the ensemble had <strong>zero spread</strong> from track and intensity
+uncertainty. Every SFINCS and HurryWave <code>_ensemble</code> model was affected.</p>
+<h3 id="cause">Cause<a class="headerlink" href="#cause" title="Permanent link">&para;</a></h3>
+<p>All paths below are relative to <code>CoSMoS/src/cosmos/</code>.</p>
+<ol>
+<li>
+<p><strong>The orchestrator puts <code>storm.spw</code> into every ensemble job.</strong> In
+   <code>sfincs.py</code> (line 331) and <code>hurrywave.py</code> (line 126):</p>
+<p><code>python
+if self.meteo_spiderweb or self.meteo_track and not self.ensemble:</code></p>
+<p>Python reads this as <code>meteo_spiderweb or (meteo_track and not ensemble)</code>.
+<code>meteo.py</code> always sets <code>meteo_spiderweb = "storm.spw"</code>, so the block also
+runs for <code>_ensemble</code> models and copies <code>storm.spw</code> to <code>&lt;job&gt;/sfincs.spw</code>.
+<code>Model.submit()</code> then moves it into <code>&lt;job&gt;/base_input/</code>. Finally, the
+runner's <code>prepare_single()</code> copies <code>../base_input/*.*</code> into <strong>every</strong>
+member folder.</p>
+</li>
+<li>
+<p><strong>The step that replaced it was deleted upstream.</strong> Before upstream
+   commit <code>ace0979</code> (Deltares, 2026-06-18, "Add per-member meteo ensemble
+   support"), <code>prepare_single()</code> in <code>run_sfincs.py</code> / <code>run_hurrywave.py</code>
+   copied <code>ensemble&lt;member&gt;.spw</code> over that file right after the <code>base_input</code>
+   copy. That commit removed the local copy, on the assumption that
+   <code>Model.write_meteo_input_files()</code> had already staged the member spiderweb.
+   That staging only happens in <strong>per-member gridded meteo</strong> mode, and even
+   there the <code>base_input</code> copy overwrites it with <code>storm.spw</code>.</p>
+</li>
+<li>
+<p><strong>The file names differ by producer.</strong> <code>cht_cyclones</code> writes
+   <code>ensemble00003.spw</code> (no underscore) for synthetic and cyc-file ensembles.
+   The per-member meteo flow (<code>track_ensemble._generate_per_member_ensemble</code>)
+   writes <code>ensemble_&lt;member&gt;.spw</code> (with an underscore).</p>
+</li>
+</ol>
+<p>The fork inherited <code>ace0979</code> in its initial commit. None of the PAGASA commits
+caused the bug.</p>
+<h2 id="how-it-works-now">How it works now<a class="headerlink" href="#how-it-works-now" title="Permanent link">&para;</a></h2>
+<p>Commit <code>76f6edc</code> puts the deleted block back into <code>prepare_single()</code> in both
+runners, with one fallback for the underscore name. The block runs <strong>after</strong>
+the <code>base_input</code> copy, so the member's own file overwrites <code>storm.spw</code>.</p>
+<pre><code class="language-python"># Copy spiderweb file. This must run AFTER the base_input copy above.
+if config[&quot;ensemble&quot;]:
+    print(&quot;Copying spiderweb file ...&quot;)
+    if config[&quot;run_mode&quot;] == &quot;cloud&quot;:
+        ...  # download &lt;scenario&gt;/track_ensemble/spw/ensemble&lt;member&gt;.spw
+    else:
+        # Synthetic / cyc-file ensembles (cht_cyclones) write
+        # ensemble&lt;member&gt;.spw; per-member meteo ensembles write
+        # ensemble_&lt;member&gt;.spw.
+        fname0 = os.path.join(config[&quot;spw_path&quot;], &quot;ensemble&quot; + member + &quot;.spw&quot;)
+        if not os.path.exists(fname0):
+            fname0 = os.path.join(config[&quot;spw_path&quot;], &quot;ensemble_&quot; + member + &quot;.spw&quot;)
+        fo.copy_file(fname0, &quot;sfincs.spw&quot;)   # hurrywave.spw in run_hurrywave.py
+</code></pre>
+<p><code>config["spw_path"]</code> is <code>&lt;cycle&gt;/track_ensemble/spw</code>. <code>Model.write_config_yml()</code>
+already writes it for every ensemble model.</p>
+<h3 id="what-each-ensemble-mode-gets">What each ensemble mode gets<a class="headerlink" href="#what-each-ensemble-mode-gets" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Ensemble mode</th>
+<th>Gridded meteo per member</th>
+<th>Member spiderweb before</th>
+<th>Member spiderweb after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Synthetic DeMaria (e.g. Haiyan run)</td>
+<td>none</td>
+<td><code>storm.spw</code> (wrong)</td>
+<td><code>ensemble&lt;member&gt;.spw</code></td>
+</tr>
+<tr>
+<td>cyc files from the meteo database</td>
+<td>none</td>
+<td><code>storm.spw</code> (wrong)</td>
+<td><code>&lt;cyc name&gt;.spw</code></td>
+</tr>
+<tr>
+<td>Per-member meteo, with track</td>
+<td><code>sfincs_wind.nc</code> etc., unchanged</td>
+<td><code>storm.spw</code> (wrong)</td>
+<td><code>ensemble_&lt;member&gt;.spw</code></td>
+</tr>
+<tr>
+<td>Per-member meteo, track-less</td>
+<td>unchanged</td>
+<td>none</td>
+<td>none (nothing to copy)</td>
+</tr>
+</tbody>
+</table>
+<p>The fix changes only <strong>which <code>.spw</code> file lands in the member folder</strong>:</p>
+<ul>
+<li>It does not copy, rename or delete the gridded files (<code>sfincs_wind.nc</code>,
+  <code>sfincs_barometric_pressure.nc</code>, <code>sfincs_precipitation.nc</code>,
+  <code>hurrywave_wind.nc</code>).</li>
+<li><code>sfincs.inp</code> / <code>hurrywave.inp</code> are unchanged (<code>spwfile</code>, <code>baro</code>,
+  <code>usespwprecip</code>, <code>utmzone</code>).</li>
+<li>Deterministic models still get <code>storm.spw</code>, exactly as before.</li>
+</ul>
+<p>In <strong>per-member meteo with track</strong> mode, the member folder holds the
+spiderweb and the gridded data side by side. <code>sfincs.inp</code> references both
+(<code>netamuamvfile</code>, <code>netampfile</code> and <code>spwfile</code>). The spiderweb is built from the
+member's own <code>&lt;member&gt;.cyc</code> track plus a wind field computed from that
+member's gridded data. Now both come from the same member. Before the fix, the
+member's gridded data was paired with the deterministic spiderweb.</p>
+<h3 id="why-the-fix-is-in-the-runner-and-not-in-write_meteo_input_files">Why the fix is in the runner and not in <code>write_meteo_input_files</code><a class="headerlink" href="#why-the-fix-is-in-the-runner-and-not-in-write_meteo_input_files" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>Model.write_meteo_input_files()</code> is only called when the model uses
+  gridded meteo, and it returns early when there is no <code>meteo_dataset</code>.
+  Synthetic and cyc-file ensembles (such as the Haiyan run) never reach it.</li>
+<li>It runs during pre-process, <strong>before</strong> the runner. Anything it stages is
+  overwritten by the runner's <code>../base_input/*.*</code> copy.</li>
+</ul>
+<p>Fixing it there would also mean changing the <code>sfincs.py</code> / <code>hurrywave.py</code>
+condition so that <code>storm.spw</code> no longer reaches <code>base_input</code>. That touches
+about five files and the <code>sfincs.inp</code> logic. The runner fix runs last, so it
+wins in every mode.</p>
+<h2 id="verify">Verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
+<p>Re-run the cycle after deleting <code>&lt;cycle&gt;/job_list/*ensemble*</code> and the
+<code>models/*_ensemble</code> folders. Then, from the cycle folder:</p>
+<pre><code class="language-bash">md5sum track_ensemble/spw/ensemble000*.spw
+md5sum models/sfincs_leyte_01_ensemble/000*/sfincs.spw
+md5sum models/hurrywave_philippines_qtr_ensemble/000*/hurrywave.spw
+</code></pre>
+<ul>
+<li>Each member's hash equals its own <code>ensembleNNNNN.spw</code>. Only member <code>00000</code>
+  (the unperturbed member) may equal <code>track/storm.spw</code>.</li>
+<li>Each member's log shows <code>Copying spiderweb file ...</code> and no
+  <code>... does not exist</code>.</li>
+<li><code>point_zs</code> max in <code>&lt;member&gt;/sfincs_his.nc</code> differs between members.</li>
+<li>The deterministic <code>models/&lt;model&gt;/input/sfincs.spw</code> is unchanged.</li>
+<li>The gridded <code>.nc</code> files in member folders have the same hashes as before.</li>
+</ul>
+<h2 id="deploy">Deploy<a class="headerlink" href="#deploy" title="Permanent link">&para;</a></h2>
+<p>The model image installs CoSMoS from GitHub <code>main</code>
+(<code>app/services/model/requirements-private.txt</code>), not from the local checkout.
+After the commit is on <code>main</code>, rebuild with fresh private dependencies:</p>
+<pre><code class="language-bash">docker compose build --build-arg PRIVATE_DEPS_REV=&lt;timestamp&gt; model
+</code></pre>
+<h2 id="caveats">Caveats<a class="headerlink" href="#caveats" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Cloud run mode</p>
+<p>In <code>run_mode = "cloud"</code> the runner only downloads
+<code>track_ensemble/spw/ensemble&lt;member&gt;.spw</code> (the pre-<code>ace0979</code> name). This
+is correct for synthetic and cyc-file ensembles. Per-member meteo runs
+with a track (<code>ensemble_&lt;member&gt;.spw</code>) will not find their file in cloud
+mode. The download error is printed and the member keeps <code>storm.spw</code>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title"><code>storm.spw</code> still reaches <code>base_input</code></p>
+<p>The orchestrator still copies <code>storm.spw</code> into ensemble jobs (the
+condition in <code>sfincs.py</code> / <code>hurrywave.py</code> was left alone on purpose,
+because changing it would change <code>sfincs.inp</code> for ensemble runs). The
+runner overwrites it in every member, so it is harmless. A member with
+<strong>no</strong> spiderweb of its own keeps it: see "Mixed tracks" on the
+<a href="../running/">Running &amp; verifying</a> page.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Upstream</p>
+<p>Deltares' CoSMoS <code>main</code> has the same regression. It is worth reporting
+upstream.</p>
+</div>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../docker-models/" class="btn btn-neutral float-left" title="Docker model containers"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+    
+      <span><a href="../docker-models/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

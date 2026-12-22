@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="Documentation of PAGASA-specific changes to CoSMoS, starting with track-less per-member meteo ensembles (running without a .cyc file) and running SFINCS/HurryWave as sibling Docker containers." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="Documentation of PAGASA-specific changes to CoSMoS, starting with track-less per-member meteo ensembles (running without a .cyc file), running SFINCS/HurryWave as sibling Docker containers, and the fix that gives each ensemble member its own spiderweb." />
       <link rel="shortcut icon" href="img/favicon.ico" />
     <title>CoSMoS - PAGASA Operational Notes</title>
     <link rel="stylesheet" href="css/theme.css" />
@@ -62,6 +62,10 @@
                 <li class="toctree-l1"><a class="reference internal" href="docker-models/">Docker model containers</a>
                 </li>
               </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="ensemble-spiderweb-fix/">Ensemble spiderweb fix</a>
+                </li>
+              </ul>
       </div>
     </div>
     </nav>
@@ -113,6 +117,10 @@ documentation in <code>docs/source/</code>.</p>
 <tr>
 <td><a href="docker-models/">Docker model containers</a></td>
 <td>Running SFINCS / HurryWave as sibling containers when CoSMoS itself runs in Docker (December 2026)</td>
+</tr>
+<tr>
+<td><a href="ensemble-spiderweb-fix/">Ensemble spiderweb fix</a></td>
+<td>Why every ensemble member ran with the deterministic <code>storm.spw</code>, and the runner fix (December 2026)</td>
 </tr>
 </tbody>
 </table>
@@ -182,5 +190,5 @@ spiderweb + cone flow is untouched.</p>
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-10 01:42:26.428535+00:00
+Build Date UTC : 2026-12-22 01:43:05.660009+00:00
 -->

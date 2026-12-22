@@ -77,16 +77,23 @@ forcing cut-out is written:
     If the **deterministic** (last-sorted) member has a usable track but other
     members do not, the run uses the normal spiderweb flow and the track-less
     members are skipped during spiderweb generation with a warning. Those
-    member simulations will then fail, because the shared model input declares
-    a `spwfile` the member folder does not have. Keep tracks all-or-nothing
-    per cycle, or ask for the per-member fallback to be implemented.
+    members do **not** fail: the shared model input declares `spwfile`, and
+    the member folder still holds the deterministic `storm.spw` copied from
+    `base_input`. The runner finds no `ensemble<member>.spw` /
+    `ensemble_<member>.spw` for them (the member log shows `... does not
+    exist`), so they run with the **deterministic** spiderweb on top of their
+    own gridded data. See the [Ensemble spiderweb fix](ensemble-spiderweb-fix.md)
+    page. Keep tracks all-or-nothing per cycle, or ask for a per-member
+    fallback to be implemented.
 
 !!! warning "Cloud run mode"
     `run_sfincs.py` / `run_hurrywave.py` unconditionally download the member
     spiderweb from S3 when `run_mode = "cloud"` and the model is an ensemble
     member. Track-less ensembles have no spiderwebs on S3, so **cloud mode is
-    not yet supported for track-less runs**. Local `serial` / `parallel`
-    modes are fine.
+    not yet supported for track-less runs**. The cloud download also only
+    tries `ensemble<member>.spw`, so per-member meteo runs *with* a track
+    (`ensemble_<member>.spw`) do not find their spiderweb either. Local
+    `serial` / `parallel` modes are fine.
 
 !!! note "Deterministic models"
     Deterministic (non-ensemble) models are unaffected: they are forced by
