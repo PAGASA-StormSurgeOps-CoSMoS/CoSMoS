@@ -30,6 +30,8 @@ def write_cycle_info_yml() -> str:
         "duration_hours": cosmos.scenario.runtime,
         "meteo_dataset": cosmos.scenario.meteo_dataset,
         "cyclone_track_forecast_source": cosmos.scenario.cyclone_track_forecast_source,
+        "run_ensemble": bool(cosmos.scenario.run_ensemble),
+        "ensemble_names": list(getattr(cosmos.scenario, "ensemble_names", None) or []),
         "run_folder_path": cosmos.config.path.main,
         "meteo_database_path": cosmos.config.meteo_database.path,
         "model_database_path": cosmos.config.model_database.path,
@@ -40,6 +42,7 @@ def write_cycle_info_yml() -> str:
                 "region": m.region,
                 "type": m.type,
                 "role": m.role,
+                "ensemble": bool(getattr(m, "ensemble", False)),
             }
             for m in cosmos.scenario.model
         ],

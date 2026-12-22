@@ -366,6 +366,10 @@ class MainLoop:
             cosmos.tsunami = CoSMoS_Tsunami()
             cosmos.tsunami.generate_from_scenario(cosmos.scenario.finite_fault_file)
 
+        # Re-write cycle_info.yml now that ensemble models (if any) have been
+        # added, so the post-processing hook sees the final model list.
+        write_cycle_info_yml()
+
         # Should remove this at some point?
         if self.just_initialize:
             # No need to do anything else here, except for setting the status of the models
